@@ -48,14 +48,14 @@ protected:
             "Indian Christmas 1",
             {40, 120, 220, 255},
             menu_selector(SoundboardPopup::onSound1),
-            80.f, 170.f
+            16.f, 100.f
         );
 
         addSoundButton(
             "Man Scream",
             {35, 170, 90, 255},
             menu_selector(SoundboardPopup::onSound2),
-            220.f, 170.f
+            156.f, 100.f
         );
 
         // Bottom row
@@ -63,17 +63,17 @@ protected:
             "Indian Christmas 2",
             {130, 75, 210, 255},
             menu_selector(SoundboardPopup::onSound3),
-            80.f, 110.f
+            16.f, 40.f
         );
 
         addSoundButton(
             "Alarm Quiet",
             {230, 135, 35, 255},
             menu_selector(SoundboardPopup::onSound4),
-            220.f, 110.f
+            156.f, 40.f
         );
 
-        // Upper-left X button
+        // Upper-left close button
         auto xLabel = CCLabelBMFont::create("X", "bigFont.fnt");
         xLabel->setScale(0.8f);
 
