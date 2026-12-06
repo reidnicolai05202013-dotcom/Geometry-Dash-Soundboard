@@ -14,12 +14,19 @@ protected:
 
         this->setTitle("SOUNDBOARD");
 
+        // Hide the default top-right close button
+        if (m_closeBtn) {
+            m_closeBtn->setVisible(false);
+            m_closeBtn->setEnabled(false);
+        }
+
         auto menu = CCMenu::create();
-        menu->setPosition({150.f, 95.f});
+        menu->setPosition({150.f, 115.f});
 
         auto addButton = [&](const char* label, ccColor4B color,
                              SEL_MenuHandler handler, float x, float y) {
             auto bg = CCLayerColor::create(color, 130.f, 48.f);
+
             auto text = CCLabelBMFont::create(label, "bigFont.fnt");
             text->setPosition({65.f, 24.f});
             text->setScale(0.45f);
@@ -28,6 +35,7 @@ protected:
             auto button = CCMenuItemSpriteExtra::create(
                 bg, this, handler
             );
+
             button->setPosition({x, y});
             menu->addChild(button);
         };
@@ -45,6 +53,21 @@ protected:
             menu_selector(SoundboardPopup::onSound4), 70.f, -30.f);
 
         m_mainLayer->addChild(menu);
+
+        // Custom X button at the bottom-left
+        auto closeMenu = CCMenu::create();
+        closeMenu->setPosition({22.f, 20.f});
+
+        auto xLabel = CCLabelBMFont::create("X", "bigFont.fnt");
+        xLabel->setScale(0.8f);
+
+        auto closeButton = CCMenuItemSpriteExtra::create(
+            xLabel, this,
+            menu_selector(SoundboardPopup::onClosePopup)
+        );
+
+        closeMenu->addChild(closeButton);
+        m_mainLayer->addChild(closeMenu);
 
         return true;
     }
@@ -70,6 +93,10 @@ protected:
         playSound("alarm-quiet.mp3");
     }
 
+    void onClosePopup(CCObject*) {
+        this->onClose(nullptr);
+    }
+
 public:
     static SoundboardPopup* create() {
         auto ret = new SoundboardPopup();
@@ -90,9 +117,9 @@ class $modify(SoundboardMenuLayer, MenuLayer) {
             return false;
         }
 
-        auto bottomMenu = this->getChildByID("bottom-menu");
+        auto topRightMenu = this->getChildByID("top-right-menu");
 
-        if (bottomMenu) {
+        if (topRightMenu) {
             auto sprite = ButtonSprite::create("Soundboard");
 
             auto button = CCMenuItemSpriteExtra::create(
@@ -101,14 +128,18 @@ class $modify(SoundboardMenuLayer, MenuLayer) {
                 menu_selector(SoundboardMenuLayer::onOpenSoundboard)
             );
 
-            bottomMenu->addChild(button);
-            bottomMenu->updateLayout();
+            topRightMenu->addChild(button);
+            topRightMenu->updateLayout();
         }
 
         return true;
     }
 
     void onOpenSoundboard(CCObject*) {
-        SoundboardPopup::create()->show();
+        auto popup = SoundboardPopup::create();
+
+        if (popup) {
+            popup->show();
+        }
     }
 };
