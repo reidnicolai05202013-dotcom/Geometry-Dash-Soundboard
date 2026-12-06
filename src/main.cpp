@@ -14,21 +14,21 @@ protected:
 
         this->setTitle("SOUNDBOARD");
 
-        // Hide default close button
         if (m_closeBtn) {
             m_closeBtn->setVisible(false);
             m_closeBtn->setEnabled(false);
         }
 
-        // Sound buttons
-        auto menu = CCMenu::create();
-        menu->setPosition({150.f, 115.f});
+        auto addSoundButton = [&](const char* label,
+            ccColor4B color,
+            SEL_MenuHandler handler,
+            float x, float y) {
 
-        auto addButton = [&](const char* label, ccColor4B color,
-                             SEL_MenuHandler handler, float x, float y) {
             auto bg = CCLayerColor::create(color, 130.f, 48.f);
 
-            auto text = CCLabelBMFont::create(label, "bigFont.fnt");
+            auto text = CCLabelBMFont::create(
+                label, "bigFont.fnt"
+            );
             text->setPosition({65.f, 24.f});
             text->setScale(0.30f);
             bg->addChild(text);
@@ -37,30 +37,43 @@ protected:
                 bg, this, handler
             );
 
-            button->setPosition({x, y});
+            auto menu = CCMenu::create();
+            menu->setPosition({x, y});
             menu->addChild(button);
+            m_mainLayer->addChild(menu);
         };
 
         // Top row
-        addButton("Indian Christmas 1", {40, 120, 220, 255},
-            menu_selector(SoundboardPopup::onSound1), -70.f, 30.f);
+        addSoundButton(
+            "Indian Christmas 1",
+            {40, 120, 220, 255},
+            menu_selector(SoundboardPopup::onSound1),
+            80.f, 170.f
+        );
 
-        addButton("Man Scream", {35, 170, 90, 255},
-            menu_selector(SoundboardPopup::onSound2), 70.f, 30.f);
+        addSoundButton(
+            "Man Scream",
+            {35, 170, 90, 255},
+            menu_selector(SoundboardPopup::onSound2),
+            220.f, 170.f
+        );
 
         // Bottom row
-        addButton("Indian Christmas 2", {130, 75, 210, 255},
-            menu_selector(SoundboardPopup::onSound3), -70.f, -30.f);
+        addSoundButton(
+            "Indian Christmas 2",
+            {130, 75, 210, 255},
+            menu_selector(SoundboardPopup::onSound3),
+            80.f, 110.f
+        );
 
-        addButton("Alarm Quiet", {230, 135, 35, 255},
-            menu_selector(SoundboardPopup::onSound4), 70.f, -30.f);
+        addSoundButton(
+            "Alarm Quiet",
+            {230, 135, 35, 255},
+            menu_selector(SoundboardPopup::onSound4),
+            220.f, 110.f
+        );
 
-        m_mainLayer->addChild(menu);
-
-        // Custom X button at upper-left
-        auto closeMenu = CCMenu::create();
-        closeMenu->setPosition({20.f, 200.f});
-
+        // Upper-left X button
         auto xLabel = CCLabelBMFont::create("X", "bigFont.fnt");
         xLabel->setScale(0.8f);
 
@@ -69,23 +82,26 @@ protected:
             menu_selector(SoundboardPopup::onClosePopup)
         );
 
+        auto closeMenu = CCMenu::create();
+        closeMenu->setPosition({20.f, 200.f});
         closeMenu->addChild(closeButton);
         m_mainLayer->addChild(closeMenu);
 
         return true;
     }
 
-    // Play MP3 audio
     void playSound(const char* filename) {
         auto path = (
             Mod::get()->getResourcesDir() / "audio" / filename
         ).string();
 
-        log::info("Soundboard: Trying to play {}", path);
+        log::info("Soundboard: Trying {}", path);
 
-        FMODAudioEngine::sharedEngine()->playEffect(
+        int channel = FMODAudioEngine::sharedEngine()->playEffect(
             path, 1.f, 0.f, 1.f
         );
+
+        log::info("Soundboard: playback result = {}", channel);
     }
 
     void onSound1(CCObject*) {
