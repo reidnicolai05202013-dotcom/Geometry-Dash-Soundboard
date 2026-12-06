@@ -2,7 +2,6 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/MenuLayer.hpp>
 #include <Geode/ui/Popup.hpp>
-#include <filesystem>
 
 using namespace geode::prelude;
 
@@ -21,6 +20,7 @@ protected:
             m_closeBtn->setEnabled(false);
         }
 
+        // Sound buttons
         auto menu = CCMenu::create();
         menu->setPosition({150.f, 115.f});
 
@@ -41,18 +41,19 @@ protected:
             menu->addChild(button);
         };
 
-        // Two columns, inside the popup
+        // Top row
         addButton("Indian Christmas 1", {40, 120, 220, 255},
-            menu_selector(SoundboardPopup::onSound1), -140.f, 30.f);
+            menu_selector(SoundboardPopup::onSound1), -70.f, 30.f);
 
         addButton("Man Scream", {35, 170, 90, 255},
-            menu_selector(SoundboardPopup::onSound2), 10.f, 30.f);
+            menu_selector(SoundboardPopup::onSound2), 70.f, 30.f);
 
+        // Bottom row
         addButton("Indian Christmas 2", {130, 75, 210, 255},
-            menu_selector(SoundboardPopup::onSound3), -140.f, -30.f);
+            menu_selector(SoundboardPopup::onSound3), -70.f, -30.f);
 
         addButton("Alarm Quiet", {230, 135, 35, 255},
-            menu_selector(SoundboardPopup::onSound4), 10.f, -30.f);
+            menu_selector(SoundboardPopup::onSound4), 70.f, -30.f);
 
         m_mainLayer->addChild(menu);
 
@@ -74,18 +75,16 @@ protected:
         return true;
     }
 
+    // Play MP3 audio
     void playSound(const char* filename) {
-        auto path = Mod::get()->getResourcesDir() / "audio" / filename;
+        auto path = (
+            Mod::get()->getResourcesDir() / "audio" / filename
+        ).string();
 
-        if (!std::filesystem::exists(path)) {
-            log::error("Soundboard: Missing audio file: {}", path.string());
-            return;
-        }
-
-        log::info("Soundboard: Playing {}", path.string());
+        log::info("Soundboard: Trying to play {}", path);
 
         FMODAudioEngine::sharedEngine()->playEffect(
-            path.string(), 1.f, 0.f, 1.f
+            path, 1.f, 0.f, 1.f
         );
     }
 
