@@ -2,6 +2,7 @@
 #include <Geode/Geode.hpp>
 #include <Geode/modify/MenuLayer.hpp>
 #include <Geode/ui/Popup.hpp>
+#include <filesystem>
 
 using namespace geode::prelude;
 
@@ -14,7 +15,7 @@ protected:
 
         this->setTitle("SOUNDBOARD");
 
-        // Hide the default top-right close button
+        // Hide default close button
         if (m_closeBtn) {
             m_closeBtn->setVisible(false);
             m_closeBtn->setEnabled(false);
@@ -29,7 +30,7 @@ protected:
 
             auto text = CCLabelBMFont::create(label, "bigFont.fnt");
             text->setPosition({65.f, 24.f});
-            text->setScale(0.45f);
+            text->setScale(0.30f);
             bg->addChild(text);
 
             auto button = CCMenuItemSpriteExtra::create(
@@ -40,23 +41,24 @@ protected:
             menu->addChild(button);
         };
 
+        // Two columns, inside the popup
         addButton("Indian Christmas 1", {40, 120, 220, 255},
-            menu_selector(SoundboardPopup::onSound1), -70.f, 30.f);
+            menu_selector(SoundboardPopup::onSound1), -140.f, 30.f);
 
         addButton("Man Scream", {35, 170, 90, 255},
-            menu_selector(SoundboardPopup::onSound2), 70.f, 30.f);
+            menu_selector(SoundboardPopup::onSound2), 10.f, 30.f);
 
         addButton("Indian Christmas 2", {130, 75, 210, 255},
-            menu_selector(SoundboardPopup::onSound3), -70.f, -30.f);
+            menu_selector(SoundboardPopup::onSound3), -140.f, -30.f);
 
         addButton("Alarm Quiet", {230, 135, 35, 255},
-            menu_selector(SoundboardPopup::onSound4), 70.f, -30.f);
+            menu_selector(SoundboardPopup::onSound4), 10.f, -30.f);
 
         m_mainLayer->addChild(menu);
 
-        // Custom X button at the bottom-left
+        // Custom X button at upper-left
         auto closeMenu = CCMenu::create();
-        closeMenu->setPosition({22.f, 20.f});
+        closeMenu->setPosition({20.f, 200.f});
 
         auto xLabel = CCLabelBMFont::create("X", "bigFont.fnt");
         xLabel->setScale(0.8f);
@@ -73,8 +75,18 @@ protected:
     }
 
     void playSound(const char* filename) {
-        auto path = (Mod::get()->getResourcesDir() / "audio" / filename).string();
-        FMODAudioEngine::sharedEngine()->playEffect(path, 1.f, 0.f, 1.f);
+        auto path = Mod::get()->getResourcesDir() / "audio" / filename;
+
+        if (!std::filesystem::exists(path)) {
+            log::error("Soundboard: Missing audio file: {}", path.string());
+            return;
+        }
+
+        log::info("Soundboard: Playing {}", path.string());
+
+        FMODAudioEngine::sharedEngine()->playEffect(
+            path.string(), 1.f, 0.f, 1.f
+        );
     }
 
     void onSound1(CCObject*) {
