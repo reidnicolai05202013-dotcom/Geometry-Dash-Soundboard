@@ -1,0 +1,12 @@
+
+{
+  "geode": "6.1.0",
+  "gd": {
+    "android": "*"
+  },
+  "id": "reid.soundboard",
+  "name": "Soundboard",
+  "version": "v1.0.0",
+  "developer": "reidz",
+  "description": "A custom Geometry Dash soundboard with four sound buttons."
+}
